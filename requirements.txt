@@ -1,0 +1,15 @@
+# Web framework - serves both the page and the /predict API
+Flask>=3.0.0
+
+# Needed to unpickle and run the saved model + TF-IDF vectorizer.
+#
+# IMPORTANT: the two .pkl files in this project were created with
+# scikit-learn 1.6.1. Loading them under a different version still works but
+# prints an InconsistentVersionWarning and is not guaranteed to give identical
+# results, so the version is pinned here to match training exactly.
+scikit-learn==1.6.1
+
+# Installed automatically as scikit-learn dependencies, listed for clarity:
+# numpy provides the prediction arrays, scipy the sparse TF-IDF matrix.
+numpy>=1.26
+scipy>=1.11

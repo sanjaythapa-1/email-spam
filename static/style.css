@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Email Spam Detector - stylesheet
+   Plain CSS only. No frameworks.
+   ========================================================================== */
+
+/* Reset-ish defaults */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background-color: #f1f5f9;
+  color: #1e293b;
+  line-height: 1.6;
+
+  /* Centre the card horizontally, with breathing room on small screens */
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 40px 16px;
+}
+
+/* --------------------------------------------------------------------------
+   Card
+   -------------------------------------------------------------------------- */
+.card {
+  width: 100%;
+  max-width: 680px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   Header
+   -------------------------------------------------------------------------- */
+.header {
+  margin-bottom: 28px;
+}
+
+.header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: 15px;
+  color: #64748b;
+}
+
+/* --------------------------------------------------------------------------
+   Input
+   -------------------------------------------------------------------------- */
+.label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 8px;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: 14px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #1e293b;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  resize: vertical;   /* let the user drag it taller, but not wider */
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* --------------------------------------------------------------------------
+   Button
+   -------------------------------------------------------------------------- */
+.button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 20px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #2563eb;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: #1d4ed8;
+}
+
+.button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.4);
+  outline-offset: 2px;
+}
+
+/* Greyed out while a prediction is in flight */
+.button:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   Result box
+   Three states: .is-spam, .is-ham, .is-error.
+   Each state changes colour AND shows different text, so the meaning never
+   depends on colour alone. A left border adds a non-colour visual cue.
+   -------------------------------------------------------------------------- */
+.result {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  border-left-width: 6px;
+}
+
+.result-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.result-text {
+  font-size: 15px;
+}
+
+/* Spam */
+.result.is-spam {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  border-left-color: #dc2626;
+}
+
+.result.is-spam .result-title {
+  color: #b91c1c;
+}
+
+.result.is-spam .result-text {
+  color: #7f1d1d;
+}
+
+/* Not spam */
+.result.is-ham {
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+  border-left-color: #16a34a;
+}
+
+.result.is-ham .result-title {
+  color: #15803d;
+}
+
+.result.is-ham .result-text {
+  color: #14532d;
+}
+
+/* Errors and the loading state */
+.result.is-error {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+  border-left-color: #d97706;
+}
+
+.result.is-error .result-title {
+  color: #b45309;
+}
+
+.result.is-error .result-text {
+  color: #78350f;
+}
+
+.result.is-loading {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  border-left-color: #94a3b8;
+}
+
+.result.is-loading .result-title {
+  color: #475569;
+}
+
+.result.is-loading .result-text {
+  color: #64748b;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile
+   -------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+  body {
+    padding: 20px 12px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .header h1 {
+    font-size: 23px;
+  }
+
+  .textarea {
+    min-height: 160px;
+  }
+}

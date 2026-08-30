@@ -1,0 +1,14 @@
+# Everything needed to run the app, plus the extras used for rebuilding the
+# dataset and running the test suite.
+#
+#     pip install -r requirements-dev.txt
+
+-r requirements.txt
+
+# build_dataset.py merges and de-duplicates the three source CSVs with pandas.
+# The web app itself never imports pandas, which is why this is not in
+# requirements.txt.
+pandas>=2.0
+
+# Test suite (tests/test_app.py).
+pytest>=8.0

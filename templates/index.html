@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Spam Detector</title>
+
+  <!-- url_for lets Flask build the correct path to files in /static -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <main class="card">
+
+    <!-- Header -->
+    <header class="header">
+      <h1>Email Spam Detector</h1>
+      <p class="subtitle">Check whether an email or message is spam using machine learning.</p>
+    </header>
+
+    <!-- Input area -->
+    <label class="label" for="message">Message</label>
+    <textarea
+      id="message"
+      class="textarea"
+      rows="10"
+      placeholder="Paste or type your email content here..."></textarea>
+
+    <!-- Button -->
+    <button id="checkBtn" class="button" type="button">Check for Spam</button>
+
+    <!--
+      Result box. Starts hidden; script.js fills it in and shows it.
+      role="status" + aria-live means screen readers announce the result.
+    -->
+    <div id="result" class="result" role="status" aria-live="polite" hidden>
+      <p class="result-title" id="resultTitle"></p>
+      <p class="result-text" id="resultText"></p>
+    </div>
+
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
