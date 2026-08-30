@@ -33,6 +33,12 @@ Then open <http://127.0.0.1:5000>.
 | `Congratulations! You have won a free prize. Click here to claim now!` | ⚠ Spam Detected |
 | `Hey, are we still meeting for lunch tomorrow at noon?` | ✓ Not Spam |
 
+On **Batch Analysis**, paste a JSON array instead and get a verdict per message:
+
+```json
+["Free prize!! Click here now to claim...", "Hi team, attaching the agenda for tomorrow..."]
+```
+
 Or call the API directly:
 
 ```bash
@@ -45,9 +51,20 @@ curl -X POST http://127.0.0.1:5000/predict \
 { "prediction": "Spam", "confidence": 0.9993 }
 ```
 
+## Pages
+
+| Route | Page |
+|---|---|
+| `/` | **MailGuard** — the current UI. A home screen leading to *Single Message* and *Batch Analysis*. |
+| `/classic` | The original single-textarea page, kept as it was. |
+
+Both pages call the same model through the API below, so they always agree.
+
 ## API
 
 ### `POST /predict`
+
+Classify one message.
 
 **Request**
 
@@ -66,6 +83,50 @@ curl -X POST http://127.0.0.1:5000/predict \
 `confidence` is the model's confidence in the answer it gave, so it is always
 ≥ 0.5.
 
+### `POST /predict_batch`
+
+Classify up to **10** messages in one request. Every message is vectorized in a
+single `transform`, so this is cheaper than N calls to `/predict` — and it goes
+through the same helper, so a message never changes verdict depending on which
+route ran it.
+
+**Request**
+
+```json
+{ "messages": ["first email", "second email"] }
+```
+
+**Responses**
+
+| Status | Body |
+|---|---|
+| `200` | `{"results": [...], "summary": {"total": 2, "spam": 1, "ham": 1}}` |
+| `400` | `{"error": "..."}` — not a list, empty list, empty/non-text item, more than 10, or malformed input |
+| `500` | `{"error": "..."}` — prediction failed |
+
+`results` is always the same length as `messages` and in the same order, so
+result *i* belongs to message *i*. Each entry has the same shape `/predict`
+returns. Errors about a specific item name its position, e.g.
+`"Message 2 cannot be empty."`
+
+```bash
+curl -X POST http://127.0.0.1:5000/predict_batch \
+  -H "Content-Type: application/json" \
+  -d '{"messages": ["You have won a free prize!", "Lunch at noon tomorrow?"]}'
+```
+
+```json
+{
+  "results": [
+    { "prediction": "Spam", "confidence": 0.9993 },
+    { "prediction": "Not Spam", "confidence": 0.9987 }
+  ],
+  "summary": { "total": 2, "spam": 1, "ham": 1 }
+}
+```
+
+The batch limit lives in one place, `MAX_BATCH_SIZE` in `app.py`.
+
 ## Configuration
 
 `app.py` reads these environment variables, all optional:
@@ -83,12 +144,15 @@ curl -X POST http://127.0.0.1:5000/predict \
 
 ```
 .
-├── app.py                     # Flask backend: loads the pickles, serves /, exposes POST /predict
+├── app.py                     # Flask backend: loads the pickles, serves the pages, exposes /predict and /predict_batch
 ├── build_dataset.py           # Merges the three source CSVs into one training set
-├── spam_classifier.pkl        # Trained RandomForestClassifier
+├── spam_classifier.pkl        # Trained classifier
 ├── tfidf_vectorizer.pkl       # Trained TfidfVectorizer (8000 features)
-├── templates/index.html       # The web page
-├── static/style.css           # Styling
+├── templates/mailguard.html   # MailGuard page served at /
+├── static/mailguard.css       # MailGuard styling
+├── static/mailguard.js        # Single + batch flows: calls the API, renders the results
+├── templates/index.html       # The original page, served at /classic
+├── static/style.css           # Styling for the original page
 ├── static/script.js           # Reads the textarea, calls /predict, shows the result
 ├── tests/test_app.py          # End-to-end tests against the real model
 ├── requirements.txt           # Runtime dependencies

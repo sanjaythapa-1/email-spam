@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MailGuard — Email Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='mailguard.css') }}">
+</head>
+<body>
+
+<!-- ═══════ PAGE: HOME ═══════ -->
+<div class="page active" id="page-home">
+  <nav>
+    <div class="nav-logo">
+      <span class="brand">MailGuard</span>
+      <span class="tagline">Email Intelligence</span>
+    </div>
+  </nav>
+  <main class="hero">
+    <p class="hero-label">AI Email Classification</p>
+    <h1>Know what's<br>in your inbox.</h1>
+    <p>Analyze email messages and intelligently determine whether they are Spam or Ham.</p>
+    <div class="cards">
+      <button class="card" onclick="navigate('single')">
+        <div class="card-num">
+          <span>01</span>
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        </div>
+        <h3>Single Message</h3>
+        <p>Verify one email. Analyze an individual message using the machine-learning model.</p>
+        <span class="card-link">Single Message <span>→</span></span>
+      </button>
+      <button class="card" onclick="navigate('batch')">
+        <div class="card-num">
+          <span>02</span>
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10"/></svg>
+        </div>
+        <h3>Batch Analysis</h3>
+        <p>Verify multiple emails. Paste an array of messages and analyze them all at once.</p>
+        <span class="card-link">Batch Analysis <span>→</span></span>
+      </button>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════ PAGE: SINGLE ═══════ -->
+<div class="page" id="page-single">
+  <nav>
+    <div class="nav-logo" onclick="navigate('home')" style="cursor:pointer;">
+      <span class="brand">MailGuard</span>
+      <span class="tagline">Email Intelligence</span>
+    </div>
+    <button class="back-btn" onclick="navigate('home')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Back
+    </button>
+  </nav>
+  <div class="inner-body">
+    <p class="breadcrumb">01 / Single Message</p>
+    <h2>Verify an email.</h2>
+    <p class="subtitle">Paste an email message below and let the model determine its classification.</p>
+
+    <div class="field">
+      <div class="field-header">
+        <label for="single-input">Message</label>
+        <span style="display:flex;gap:12px;align-items:center;">
+          <span class="char-count" id="single-count">0 chars</span>
+          <button class="clear-btn" id="single-clear" onclick="clearSingle()">Clear</button>
+        </span>
+      </div>
+      <textarea
+        id="single-input"
+        placeholder="Paste your email message here..."
+        oninput="onSingleInput()"
+        onkeydown="onSingleKey(event)"
+      ></textarea>
+      <span class="error-msg" id="single-error">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        Please paste an email message to analyze.
+      </span>
+      <span class="hint-text" id="single-hint">
+        <kbd>Ctrl</kbd><kbd>↵</kbd> to analyze
+      </span>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="single-btn" onclick="analyzeSingle()">
+        <span class="spinner"></span>
+        <span class="btn-text">Analyze Message</span>
+      </button>
+    </div>
+
+    <div class="result-card" id="single-result">
+      <div class="result-header">
+        <div class="result-icon" id="result-icon"></div>
+        <div>
+          <div class="result-verdict" id="result-verdict"></div>
+          <div class="result-sub" id="result-sub"></div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="confidence-bar-wrap">
+          <div class="confidence-label">
+            <span>Confidence</span>
+            <span id="result-confidence-text"></span>
+          </div>
+          <div class="confidence-track">
+            <div class="confidence-fill" id="result-bar"></div>
+          </div>
+        </div>
+        <div class="result-tags" id="result-tags"></div>
+      </div>
+      <div class="result-actions">
+        <button class="btn-secondary" onclick="clearSingle()">Analyze another</button>
+        <button class="btn-secondary" onclick="copyResult()">Copy result</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: BATCH ═══════ -->
+<div class="page" id="page-batch">
+  <nav>
+    <div class="nav-logo" onclick="navigate('home')" style="cursor:pointer;">
+      <span class="brand">MailGuard</span>
+      <span class="tagline">Email Intelligence</span>
+    </div>
+    <button class="back-btn" onclick="navigate('home')">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Back
+    </button>
+  </nav>
+  <div class="inner-body">
+    <p class="breadcrumb">02 / Batch Analysis</p>
+    <h2>Verify multiple emails.</h2>
+    <p class="subtitle">Paste a JSON array of email messages, or add them one by one below, then analyze up to 10 at once.</p>
+
+    <div class="field">
+      <div class="field-header">
+        <label for="batch-json-input">Message Array</label>
+        <span class="char-count" id="batch-json-count">0 chars</span>
+      </div>
+      <textarea
+        id="batch-json-input"
+        placeholder='["Free prize!! Click here now to claim...", "Hi team, attaching the agenda for tomorrow..."]'
+        oninput="onBatchJsonInput()"
+        onkeydown="onBatchJsonKey(event)"
+      ></textarea>
+      <span class="error-msg" id="batch-json-error">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        Please provide a valid JSON array of strings, e.g. ["email 1", "email 2"]
+      </span>
+    </div>
+
+    <div style="margin-top:8px;" class="btn-row">
+      <button class="btn-primary" id="batch-btn" onclick="analyzeBatch()">
+        <span class="spinner"></span>
+        <span class="btn-text">Analyze All</span>
+      </button>
+      <span class="keyboard-hint" id="batch-count-label">0 messages</span>
+    </div>
+
+    <div class="batch-summary" id="batch-summary">
+      <h4>Analysis Summary</h4>
+      <div class="summary-stats">
+        <div class="stat-box total-stat">
+          <div class="stat-num" id="sum-total">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-box spam-stat">
+          <div class="stat-num" id="sum-spam">0</div>
+          <div class="stat-label">Spam</div>
+        </div>
+        <div class="stat-box ham-stat">
+          <div class="stat-num" id="sum-ham">0</div>
+          <div class="stat-label">Ham</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-list-wrap" id="results-list-wrap">
+      <h4>Results (spam / ham list)</h4>
+      <div class="results-list" id="results-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="{{ url_for('static', filename='mailguard.js') }}"></script>
+</body>
+</html>
